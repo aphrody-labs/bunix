@@ -1,0 +1,3 @@
+# `wrangler types` writes it (`bun run check`).
+worker-configuration.d.ts
+.wrangler

@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bunix-ccache",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-04",
+  "r2_buckets": [{ "binding": "CACHE", "bucket_name": "bunix-ccache" }],
+  "secrets": { "required": ["CCACHE_TOKEN"] },
+  "routes": [{ "pattern": "ccache.aphrody.app", "custom_domain": true }],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.01,
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 },
+  },
+}
