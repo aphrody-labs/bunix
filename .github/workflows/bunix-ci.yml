@@ -1,6 +1,6 @@
 name: bunix-ci
 
-# The cluster: n3 (Firecracker microVMs, fireactions-n3) runs what any pull request may run; the PC (20 vCPU, label pc,
+# The cluster: n3 (Firecracker microVMs, fireactions-n3) runs what any pull request may run; the PC (label pc,
 # runner group limited to trusted repositories) builds Bun and runs bunix's tests on trusted events only; Cloudflare
 # holds the build caches (R2) and runs the Workers. Bun's own workflows (format, lint, rust-lints) still run beside it.
 on:
@@ -62,5 +62,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: bun install --frozen-lockfile
-      # 12 ninja jobs: an uncapped build (20 jobs) exhausted the 22 GiB of the WSL VM, which then restarted under the job.
-      - run: bun bd -j12 test test/js/bun/wasm/wasi.test.js
+      # One build at a time on the PC, 6 ninja jobs: the WSL VM has 12 GiB, and a build beside another one
+      # (a developer's, an agent's) exhausted it and restarted the VM under the job. Local builds take the same lock.
+      - run: flock /tmp/bunix-build.lock bun bd -j6 test test/js/bun/wasm/wasi.test.js

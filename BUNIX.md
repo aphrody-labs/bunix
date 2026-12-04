@@ -24,6 +24,7 @@ bunix answers each of these: real upstream crates (wasmtime, wgpu, uutils), a te
 - `bun bd` builds `build/debug/bun-debug`; `bun bd test <file>` builds, then runs the test.
 - `cargo clippy -p <crate>` checks one bunix crate without the full build.
 - Release: `bun run build:release`.
+- One build at a time on the PC (12 GiB): `flock /tmp/bunix-build.lock bun bd -j6 …`; CI's PC job takes the same lock.
 - Shared C/C++ cache: Bun's build compiles through ccache. With `ccache-storage-https` on `PATH` (`github:ccache/ccache-storage-http-go`, installed under that name by the global mise toolchain) and `CCACHE_REMOTE_STORAGE="https://ccache.aphrody.app @bearer-token-env=BUNIX_CCACHE_TOKEN"`, every machine and CI job shares objects through `packages/bunix-ccache`.
 
 ## Cluster
@@ -33,7 +34,7 @@ bunix runs on three places, and nothing else:
 | Where             | Runs                                                                                              | How                                                                                                                                        |
 | ----------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | n3                | What any pull request may run: `bunix-ci.yml` `features` and `workers`, `bunix-upstream-sync.yml` | the org's Firecracker runners (`fireactions-n3`); every job starts in a fresh microVM                                                      |
-| this PC (20 vCPU) | Bun builds and bunix's tests, on pushes and same-repository pull requests only                    | org runner `pc` in runner group `trusted`, set up by `just runner-pc` in aphrody-labs/yoyo                                                 |
+| this PC           | Bun builds and bunix's tests, on pushes and same-repository pull requests only                    | org runner `pc` in runner group `trusted`, set up by `just runner-pc` in aphrody-labs/yoyo                                                 |
 | Cloudflare        | Build caches and Workers                                                                          | R2 bucket `aphrody-sccache` (sccache under `rust/`, ccache under `ccache/`, 30-day expiry); Workers deployed by `bunix-ci.yml` from `main` |
 
 Each Worker lives in `packages/bunix-<name>/` with its own `wrangler.jsonc`, `bun run check` (generated types, `tsc`) and `bun run deploy`. Secrets are Worker secrets, declared under `secrets.required`.
