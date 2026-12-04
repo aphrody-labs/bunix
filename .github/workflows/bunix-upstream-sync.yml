@@ -1,34 +1,48 @@
 name: bunix-upstream-sync
 
 # Merges oven-sh/bun main into bunix main. A conflict fails the job and opens an issue.
+# The push uses the org app's token: GITHUB_TOKEN cannot push changes under .github/workflows, which upstream merges
+# carry, and its pushes start no workflow, so CI would not run on the merge.
 on:
   schedule:
     - cron: "0 5 * * 1"
   workflow_dispatch:
 
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 jobs:
   merge:
     if: github.repository == 'aphrody-labs/bunix'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, fireactions-n3]
     steps:
-      - uses: actions/checkout@v4
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.APHRODY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.APHRODY_APP_KEY }}
+          permission-contents: write
+          permission-workflows: write
+          permission-issues: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
       - name: Merge upstream
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bot_id="$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)"
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
           git fetch https://github.com/oven-sh/bun.git main
           git merge --no-edit FETCH_HEAD
           git push origin HEAD:main
       - name: Report a conflict
         if: failure()
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           gh issue create --title "upstream-sync: merge of oven-sh/bun main failed" \
             --body "See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
