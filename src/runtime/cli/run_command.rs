@@ -1742,11 +1742,10 @@ impl RunCommand {
     /// Duplicate `path` to a process-lifetime buffer, boot the VM, and on
     /// failure print the formatted error + `exit(1)`.
     fn boot_and_handle_error(ctx: &mut ContextData, path: &[u8], loader: Option<Loader>) -> bool {
-        if matches!(
-            loader.or_else(|| Self::default_loader_for(path)),
-            Some(Loader::Md)
-        ) {
-            Self::render_markdown_file_and_exit(path);
+        match loader.or_else(|| Self::default_loader_for(path)) {
+            Some(Loader::Md) => Self::render_markdown_file_and_exit(path),
+            Some(Loader::Wasm) => Self::run_wasm_component_and_exit(ctx, path),
+            _ => {}
         }
 
         Global::configure_allocator(core::Global::AllocatorConfiguration {
@@ -3106,6 +3105,48 @@ impl RunCommand {
         // before `exit`; LeakSanitizer reports them otherwise.
         let code = Self::render_markdown_file(path);
         Global::exit(code);
+    }
+
+    /// Runs `path` on Wasmtime and exits if it is a component (WASI 0.2); returns for a core module, which
+    /// `src/js/wasi-runner.js` runs on JavaScriptCore.
+    fn run_wasm_component_and_exit(ctx: &ContextData, path: &[u8]) {
+        bun_removable_features::removable_definition!(WebAssembly, Self::run_wasm_component_and_exit);
+        // The 8-byte preamble (magic, version, layer) says whether this is a component; a core module is
+        // read once, by the JavaScriptCore runner.
+        let mut preamble = [0u8; 8];
+        let is_component = sys::File::openat(Fd::cwd(), path, sys::O::RDONLY, 0)
+            .and_then(|file| file.read_all(&mut preamble))
+            .is_ok_and(|n| bun_wasi_host::is_component(&preamble[..n]));
+        if !is_component {
+            return;
+        }
+        let bytes = match sys::File::read_from(Fd::cwd(), path) {
+            Ok(bytes) => bytes,
+            Err(err) => {
+                pretty_errorln!("<r><red>error<r>: {}", err);
+                Global::exit(1);
+            }
+        };
+        let mut args = Vec::with_capacity(1 + ctx.passthrough.len());
+        for arg in ::core::iter::once(path).chain(ctx.passthrough.iter().map(|it| &it[..])) {
+            match ::core::str::from_utf8(arg) {
+                Ok(arg) => args.push(arg.to_owned()),
+                Err(_) => {
+                    pretty_errorln!(
+                        "<r><red>error<r>: WebAssembly component arguments must be UTF-8, got {}",
+                        bun_core::fmt::quote(arg)
+                    );
+                    Global::exit(1);
+                }
+            }
+        }
+        match bun_wasi_host::run_command(&bytes, &args) {
+            Ok(code) => Global::exit(code),
+            Err(err) => {
+                pretty_errorln!("<r><red>error<r>: {}", err);
+                Global::exit(1);
+            }
+        }
     }
 
     /// Width of stdout's terminal in columns. Uses `COLUMNS` if it's set, then asks the terminal, then falls back to 80.

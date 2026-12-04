@@ -156,7 +156,12 @@ if (bunUnderTest && !extraArgs.length) {
   programs.push(start(sweeps, bunUnderTest, args, { cwd: repo, env: process.env }));
 }
 // `windowsCrates` include only what configuring the build writes.
-const targets = [...(isWindows && !extraArgs.length ? [] : ["codegen"]), "clone-lolhtml", "clone-rust-argon2"];
+const targets = [
+  ...(isWindows && !extraArgs.length ? [] : ["codegen"]),
+  "clone-lolhtml",
+  "clone-rust-argon2",
+  "clone-regalloc2",
+];
 await run(
   // A CI machine runs the build with the node of its image, and the build checks the version of what runs it.
   isBuildkite ? "node" : "bun",

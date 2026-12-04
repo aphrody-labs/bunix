@@ -21,6 +21,7 @@ import { bunExeName, shouldStrip, type Config } from "./config.ts";
 import { generateDepVersionsHeader } from "./depVersionsHeader.ts";
 import { allDeps } from "./deps/index.ts";
 import { lolhtml } from "./deps/lolhtml.ts";
+import { regalloc2 } from "./deps/regalloc2.ts";
 import { rustArgon2 } from "./deps/rust-argon2.ts";
 import { jscPrograms, webkitEngineSources } from "./deps/webkit.ts";
 import { assert } from "./error.ts";
@@ -182,10 +183,13 @@ export function emitBun(n: Ninja, cfg: Config, sources: Sources): BunOutput {
   const rustArgon2Dep = resolveDep(n, cfg, rustArgon2, depsByName);
   assert(rustArgon2Dep !== null, "rust-argon2 resolveDep returned null — should never be skipped");
   depsByName.set(rustArgon2.name, rustArgon2Dep);
+  const regalloc2Dep = resolveDep(n, cfg, regalloc2, depsByName);
+  assert(regalloc2Dep !== null, "regalloc2 resolveDep returned null — should never be skipped");
+  depsByName.set(regalloc2.name, regalloc2Dep);
   const rust = emitRust(n, cfg, {
     codegenOrderOnly: codegen.rustInputs,
     rustSources: sources.rust,
-    vendorStamps: [...lolhtmlDep.outputs, ...rustArgon2Dep.outputs],
+    vendorStamps: [...lolhtmlDep.outputs, ...rustArgon2Dep.outputs, ...regalloc2Dep.outputs],
     shimValidations: emitShimVerify(n, cfg),
   });
 

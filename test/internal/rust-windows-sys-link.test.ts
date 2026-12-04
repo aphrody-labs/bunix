@@ -24,6 +24,7 @@ const repoRoot = join(import.meta.dir, "..", "..");
 const workspaceResolvable =
   existsSync(join(repoRoot, "vendor", "lolhtml", "Cargo.toml")) &&
   existsSync(join(repoRoot, "vendor", "rust-argon2", "Cargo.toml")) &&
+  existsSync(join(repoRoot, "vendor", "regalloc2", "Cargo.toml")) &&
   existsSync(join(repoRoot, "build", "debug", "codegen", "build_options.rs"));
 
 test.skipIf(isWindows || !cargo || !workspaceResolvable)(

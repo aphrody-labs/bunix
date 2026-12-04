@@ -79,17 +79,20 @@ function run(cmd: string, args: string[], opts: Parameters<typeof spawnSync>[2] 
 
 // `bun_core/build.rs` needs `build_options.rs`; cargo can't resolve the
 // workspace until the vendored path deps (`vendor/lolhtml/`,
-// `vendor/rust-argon2/`) exist. All come from the configure step, which is a
+// `vendor/rust-argon2/`, `vendor/regalloc2/`) exist. All come from the configure step, which is a
 // no-op when already done.
 const buildOptionsRs = resolve(repo, "build/debug/codegen/build_options.rs");
 const lolhtmlCargo = resolve(repo, "vendor/lolhtml/Cargo.toml");
 const argon2Cargo = resolve(repo, "vendor/rust-argon2/Cargo.toml");
-if (!existsSync(buildOptionsRs) || !existsSync(lolhtmlCargo) || !existsSync(argon2Cargo)) {
+const regalloc2Cargo = resolve(repo, "vendor/regalloc2/Cargo.toml");
+const vendoredCrates = [lolhtmlCargo, argon2Cargo, regalloc2Cargo];
+if (!existsSync(buildOptionsRs) || !vendoredCrates.every(existsSync)) {
   console.log("\x1b[36m[setup]\x1b[0m bun run build --configure-only");
   if (run("bun", ["run", "build", "--configure-only"]).status !== 0) process.exit(1);
   if (
-    (!existsSync(lolhtmlCargo) || !existsSync(argon2Cargo)) &&
-    run("bun", ["run", "build", "--target=clone-lolhtml", "--target=clone-rust-argon2"]).status !== 0
+    !vendoredCrates.every(existsSync) &&
+    run("bun", ["run", "build", "--target=clone-lolhtml", "--target=clone-rust-argon2", "--target=clone-regalloc2"])
+      .status !== 0
   ) {
     process.exit(1);
   }
@@ -100,6 +103,7 @@ if (!existsSync(buildOptionsRs) || !existsSync(lolhtmlCargo) || !existsSync(argo
     [buildOptionsRs, "bun run build --configure-only"],
     [lolhtmlCargo, "bun run build --target=clone-lolhtml"],
     [argon2Cargo, "bun run build --target=clone-rust-argon2"],
+    [regalloc2Cargo, "bun run build --target=clone-regalloc2"],
   ] as const) {
     if (!existsSync(path)) {
       console.error(`\x1b[31m[error]\x1b[0m ${path} still missing after setup — try: ${hint}`);

@@ -24,6 +24,23 @@ it("Should support printing 'hello world'", () => {
   });
 });
 
+it("runs a WASI 0.2 component with its arguments and exit code", async () => {
+  // hello-wasi-component.wasm: a Rust `wasm32-wasip2` binary that prints its arguments and exits with their count.
+  await using proc = Bun.spawn({
+    cmd: [bunExe(), import.meta.dir + "/hello-wasi-component.wasm", "a", "b"],
+    stdout: "pipe",
+    stderr: "pipe",
+    env: bunEnv,
+  });
+  const [stdout, stderr, exitCode] = await Promise.all([proc.stdout.text(), proc.stderr.text(), proc.exited]);
+
+  expect({ stdout, stderr, exitCode }).toEqual({
+    stdout: "hello component a b\n",
+    stderr: "",
+    exitCode: 2,
+  });
+});
+
 it("fd_fdstat_set_rights only narrows the rights of a descriptor", () => {
   using dir = tempDir("wasi-set-rights", {
     "inside.txt": "inside",
