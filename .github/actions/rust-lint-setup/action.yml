@@ -22,7 +22,7 @@ inputs:
     default: ""
   ninja-targets:
     description: "Space-separated build targets (`bun scripts/build.ts --target=…`)."
-    default: "clone-lolhtml clone-rust-argon2"
+    default: "clone-lolhtml clone-rust-argon2 clone-regalloc2"
   webkit-generators-only:
     description: >
       "1" fetches the code generators of the prebuilt WebKit (half a megabyte)
@@ -68,8 +68,8 @@ runs:
       run: echo "::add-matcher::.github/rust-matcher.json"
 
     - name: Configure and build the setup targets
-      # Cargo can't resolve the workspace until `clone-lolhtml` and
-      # `clone-rust-argon2` have extracted the vendored path deps into vendor/
+      # Cargo can't resolve the workspace until `clone-lolhtml`, `clone-rust-argon2`
+      # and `clone-regalloc2` have extracted the vendored path deps into vendor/
       # through the same ninja edges the real build uses, and
       # bun_core/build.rs needs the build_options.rs that configure writes.
       # `codegen` writes the include!() sources under build/debug/codegen that

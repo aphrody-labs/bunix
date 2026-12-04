@@ -1,0 +1,32 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -29,7 +29,7 @@
+ arbitrary = { version = "1.4.2", optional = true }
+ arbtest = { version = "0.3.2", optional = true }
+ bumpalo = { version = "3.16.0", features = ["allocator-api2"] }
+-allocator-api2 = { version = "0.2.18", default-features = false, features = ["alloc"] }
++allocator-api2 = { version = "0.2.18", default-features = false, features = ["alloc", "nightly"] }
+ 
+ # When testing regalloc2 by itself, enable debug assertions and overflow checks.
+ [profile.release]
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -13,6 +13,8 @@
+ #![allow(dead_code)]
+ #![allow(clippy::all)]
+ #![no_std]
++// With `allocator-api2/nightly`, which Bun turns on, its `Allocator` is the one in `core`.
++#![feature(allocator_ext)]
+ 
+ #[cfg(feature = "fuzzing")]
+ extern crate std;
+@@ -1787,6 +1789,9 @@
+     }
+ }
+ 
++// `Vec::{drain, splice}` require it of any allocator but `Global`.
++impl core::alloc::AllocatorNightly for Bump {}
++
+ // Simply delegating because `Rc<bumpalo::Bump>` does not implement `Allocator`.
+ unsafe impl allocator_api2::alloc::Allocator for Bump {
+     fn allocate(

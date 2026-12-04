@@ -167,7 +167,7 @@ We update this page regularly. It reflects the latest version of Bun's compatibi
 
 ### [`node:wasi`](https://nodejs.org/api/wasi.html)
 
-🟡 Partially implemented. `WASI` supports `args`, `env`, `preopens`, `wasiImport` and `start()`, and `bun ./program.wasm` runs a WASI command directly. Missing `getImportObject()` (use `wasiImport`), `initialize()` and the `sock_accept` import. Bun ignores the `version`, `returnOnExit`, `stdin`, `stdout` and `stderr` options, so `proc_exit` exits the Bun process.
+🟡 Partially implemented. `WASI` supports `args`, `env`, `preopens`, `wasiImport` and `start()`, and `bun ./program.wasm` runs a WASI command directly. A WASI 0.2 component (`wasm32-wasip2`) runs on Wasmtime instead of JavaScriptCore: Bun calls its `wasi:cli/run` export with the process's stdio and environment, its arguments, and the current directory and `/` preopened. Missing `getImportObject()` (use `wasiImport`), `initialize()` and the `sock_accept` import. Bun ignores the `version`, `returnOnExit`, `stdin`, `stdout` and `stderr` options, so `proc_exit` exits the Bun process.
 
 ### [`node:worker_threads`](https://nodejs.org/api/worker_threads.html)
 

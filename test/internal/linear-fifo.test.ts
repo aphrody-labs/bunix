@@ -49,6 +49,7 @@ const repoRoot = path.resolve(import.meta.dir, "..", "..");
 const workspaceResolvable =
   existsSync(path.join(repoRoot, "vendor", "lolhtml", "Cargo.toml")) &&
   existsSync(path.join(repoRoot, "vendor", "rust-argon2", "Cargo.toml")) &&
+  existsSync(path.join(repoRoot, "vendor", "regalloc2", "Cargo.toml")) &&
   existsSync(path.join(repoRoot, "build", "debug", "codegen", "build_options.rs"));
 const miriAvailable =
   !!cargoBin &&

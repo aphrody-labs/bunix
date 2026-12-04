@@ -52,6 +52,7 @@ members = [
   "src/sql",
   "src/sys",
   "src/tar",
+  "src/wasi_host",
   "src/threading",
   "src/valkey",
   "src/watcher",
@@ -171,6 +172,10 @@ edition = "2024"
 # so `catch_unwind` is unreachable for Rust panics regardless, and no landing
 # pads means smaller `.pdata`/`.xdata`.
 #
+# Vendored by `scripts/build/deps/regalloc2.ts` with `patches/regalloc2/`.
+[patch.crates-io]
+regalloc2 = { path = "vendor/regalloc2" }
+
 [profile.release]
 lto = "off"
 codegen-units = 1
@@ -383,6 +388,10 @@ libc = "0.2"
 rustix = { version = "0.38", default-features = false, features = ["std", "fs", "event", "process", "net"] }
 bitflags = "2"
 thiserror = "2"
+# Components (WASI 0.2) run on Wasmtime; core modules stay on JavaScriptCore.
+wasmparser = { version = "0.263", default-features = false, features = ["std", "validate", "component-model"] }
+wasmtime = { version = "51", default-features = false, features = ["std", "runtime", "cranelift", "component-model", "parallel-compilation"] }
+wasmtime-wasi = { version = "51", default-features = false, features = ["p2"] }
 smallvec = "1"
 itoa = "1"
 encoding_rs = "0.8.35"
@@ -437,6 +446,7 @@ bun_sourcemap = { path = "src/sourcemap" }
 bun_sql = { path = "src/sql" }
 bun_sys = { path = "src/sys" }
 bun_tar = { path = "src/tar" }
+bun_wasi_host = { path = "src/wasi_host" }
 bun_threading = { path = "src/threading" }
 bun_valkey = { path = "src/valkey" }
 bun_watcher = { path = "src/watcher" }
