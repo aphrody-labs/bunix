@@ -41,11 +41,9 @@ jobs:
             exit 1
           fi
 
-          echo "current=$current" >> $GITHUB_OUTPUT
-          echo "current_commit=$current_commit" >> $GITHUB_OUTPUT
-          echo "repository=$repository" >> $GITHUB_OUTPUT
+          { echo "current=$current"; echo "current_commit=$current_commit"; echo "repository=$repository"; } >> "$GITHUB_OUTPUT"
 
-          LATEST_RELEASE=$(curl -sL https://api.github.com/repos/${repository}/releases/latest)
+          LATEST_RELEASE=$(curl -sL "https://api.github.com/repos/${repository}/releases/latest")
           if [ -z "$LATEST_RELEASE" ]; then
             echo "Error: Failed to fetch latest release from GitHub API"
             exit 1
@@ -63,8 +61,7 @@ jobs:
             exit 1
           fi
 
-          echo "latest=$LATEST_TAG" >> $GITHUB_OUTPUT
-          echo "latest_commit=$LATEST_COMMIT" >> $GITHUB_OUTPUT
+          { echo "latest=$LATEST_TAG"; echo "latest_commit=$LATEST_COMMIT"; } >> "$GITHUB_OUTPUT"
 
       - name: Update version if needed
         if: success() && steps.check-version.outputs.current_commit != steps.check-version.outputs.latest_commit

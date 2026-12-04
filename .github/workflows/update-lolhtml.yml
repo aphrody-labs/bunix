@@ -42,7 +42,7 @@ jobs:
             exit 1
           fi
 
-          echo "current=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+          echo "current=$CURRENT_VERSION" >> "$GITHUB_OUTPUT"
 
           LATEST_RELEASE=$(curl -sL https://api.github.com/repos/cloudflare/lol-html/releases/latest)
           if [ -z "$LATEST_RELEASE" ]; then
@@ -86,8 +86,7 @@ jobs:
             exit 1
           fi
 
-          echo "latest=$LATEST_SHA" >> $GITHUB_OUTPUT
-          echo "tag=$LATEST_TAG" >> $GITHUB_OUTPUT
+          { echo "latest=$LATEST_SHA"; echo "tag=$LATEST_TAG"; } >> "$GITHUB_OUTPUT"
 
       - name: Update version if needed
         if: success() && steps.check-version.outputs.current != steps.check-version.outputs.latest

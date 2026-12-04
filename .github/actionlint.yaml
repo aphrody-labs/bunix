@@ -1,0 +1,4 @@
+self-hosted-runner:
+  labels:
+    - fireactions-n3
+    - pc

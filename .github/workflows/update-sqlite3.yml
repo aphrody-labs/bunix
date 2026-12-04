@@ -35,12 +35,11 @@ jobs:
 
           # Convert numeric version to semantic version for display
           CURRENT_MAJOR=$((CURRENT_VERSION_NUM / 1000000))
-          CURRENT_MINOR=$((($CURRENT_VERSION_NUM / 1000) % 1000))
+          CURRENT_MINOR=$(((CURRENT_VERSION_NUM / 1000) % 1000))
           CURRENT_PATCH=$((CURRENT_VERSION_NUM % 1000))
           CURRENT_VERSION="$CURRENT_MAJOR.$CURRENT_MINOR.$CURRENT_PATCH"
 
-          echo "current=$CURRENT_VERSION" >> $GITHUB_OUTPUT
-          echo "current_num=$CURRENT_VERSION_NUM" >> $GITHUB_OUTPUT
+          { echo "current=$CURRENT_VERSION"; echo "current_num=$CURRENT_VERSION_NUM"; } >> "$GITHUB_OUTPUT"
 
           # Fetch SQLite download page
           DOWNLOAD_PAGE=$(curl -sL https://sqlite.org/download.html)
@@ -61,13 +60,11 @@ jobs:
 
           # Convert numeric version to semantic version for display
           LATEST_MAJOR=$((10#$LATEST_VERSION_NUM / 1000000))
-          LATEST_MINOR=$((($LATEST_VERSION_NUM / 10000) % 100))
+          LATEST_MINOR=$(((LATEST_VERSION_NUM / 10000) % 100))
           LATEST_PATCH=$((10#$LATEST_VERSION_NUM % 1000))
           LATEST_VERSION="$LATEST_MAJOR.$LATEST_MINOR.$LATEST_PATCH"
 
-          echo "latest=$LATEST_VERSION" >> $GITHUB_OUTPUT
-          echo "latest_year=$LATEST_YEAR" >> $GITHUB_OUTPUT
-          echo "latest_num=$LATEST_VERSION_NUM" >> $GITHUB_OUTPUT
+          { echo "latest=$LATEST_VERSION"; echo "latest_year=$LATEST_YEAR"; echo "latest_num=$LATEST_VERSION_NUM"; } >> "$GITHUB_OUTPUT"
 
           # Debug output
           echo "Current version: $CURRENT_VERSION ($CURRENT_VERSION_NUM)"

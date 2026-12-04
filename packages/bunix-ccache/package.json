@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "types": "wrangler types",
-    "check": "wrangler types && tsc --noEmit",
-    "deploy": "wrangler deploy"
+    "types": "node node_modules/wrangler/bin/wrangler.js types",
+    "check": "bun run types && tsc --noEmit",
+    "deploy": "node node_modules/wrangler/bin/wrangler.js deploy"
   },
   "devDependencies": {
     "typescript": "5.9.3",

@@ -42,6 +42,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      # Wrangler is a Node program; Bun is not a supported runtime for it (its own warning), and the types step failed under Bun in run 47310513031.
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: latest
       - run: |
           for worker in packages/bunix-*/; do
             (cd "$worker" && bun install --frozen-lockfile && bun run check && if [ "$DEPLOY" = true ]; then bun run deploy; fi)
@@ -58,4 +62,5 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: bun install --frozen-lockfile
-      - run: bun bd test test/js/bun/wasm/wasi.test.js
+      # 12 ninja jobs: an uncapped build (20 jobs) exhausted the 22 GiB of the WSL VM, which then restarted under the job.
+      - run: bun bd -j12 test test/js/bun/wasm/wasi.test.js
