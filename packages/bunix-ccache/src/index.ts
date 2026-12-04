@@ -3,6 +3,8 @@
 
 // The helper hex-encodes the key; its default layout (`subdirs`) splits off the first two digits as a directory.
 const KEY = /^[0-9a-f]{2}\/[0-9a-f]+$/;
+// The bucket is the build cache shared with sccache, which writes under `rust/`.
+const PREFIX = "ccache/";
 
 async function authorized(request: Request, token: string): Promise<boolean> {
   const header = request.headers.get("authorization") ?? "";
@@ -18,8 +20,9 @@ async function authorized(request: Request, token: string): Promise<boolean> {
 export default {
   async fetch(request, env): Promise<Response> {
     if (!(await authorized(request, env.CCACHE_TOKEN))) return new Response(null, { status: 401 });
-    const key = new URL(request.url).pathname.slice(1);
-    if (!KEY.test(key)) return new Response(null, { status: 400 });
+    const path = new URL(request.url).pathname.slice(1);
+    if (!KEY.test(path)) return new Response(null, { status: 400 });
+    const key = PREFIX + path;
 
     switch (request.method) {
       case "GET": {

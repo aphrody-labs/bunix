@@ -3,7 +3,7 @@
   "name": "bunix-ccache",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-04",
-  "r2_buckets": [{ "binding": "CACHE", "bucket_name": "bunix-ccache" }],
+  "r2_buckets": [{ "binding": "CACHE", "bucket_name": "aphrody-sccache" }],
   "secrets": { "required": ["CCACHE_TOKEN"] },
   "routes": [{ "pattern": "ccache.aphrody.app", "custom_domain": true }],
   "observability": {
