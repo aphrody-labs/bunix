@@ -439,7 +439,6 @@ export type DepName =
   | "lsquic"
   | "mimalloc"
   | "nodejs"
-  | "regalloc2"
   | "rust-argon2"
   | "sqlite"
   | "tinycc";

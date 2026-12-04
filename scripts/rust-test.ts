@@ -160,7 +160,7 @@ const targets = [
   ...(isWindows && !extraArgs.length ? [] : ["codegen"]),
   "clone-lolhtml",
   "clone-rust-argon2",
-  "clone-regalloc2",
+  "cargo-submodules",
 ];
 await run(
   // A CI machine runs the build with the node of its image, and the build checks the version of what runs it.

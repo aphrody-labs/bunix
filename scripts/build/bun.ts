@@ -15,13 +15,13 @@ import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from "
 import { dirname, relative, resolve, sep } from "node:path";
 import type { Sources } from "../glob-sources.ts";
 import { binaryExpectations, exportList, shimExpectations, strippedExpectations } from "./binary-expectations.ts";
+import { emitCargoSubmodules } from "./bunix-submodules.ts";
 import { emitCodegen, type CodegenOutputs } from "./codegen.ts";
 import { cc, cxx, link, pch, type PrecompiledHeader } from "./compile.ts";
 import { bunExeName, shouldStrip, type Config } from "./config.ts";
 import { generateDepVersionsHeader } from "./depVersionsHeader.ts";
 import { allDeps } from "./deps/index.ts";
 import { lolhtml } from "./deps/lolhtml.ts";
-import { regalloc2 } from "./deps/regalloc2.ts";
 import { rustArgon2 } from "./deps/rust-argon2.ts";
 import { jscPrograms, webkitEngineSources } from "./deps/webkit.ts";
 import { assert } from "./error.ts";
@@ -183,13 +183,10 @@ export function emitBun(n: Ninja, cfg: Config, sources: Sources): BunOutput {
   const rustArgon2Dep = resolveDep(n, cfg, rustArgon2, depsByName);
   assert(rustArgon2Dep !== null, "rust-argon2 resolveDep returned null — should never be skipped");
   depsByName.set(rustArgon2.name, rustArgon2Dep);
-  const regalloc2Dep = resolveDep(n, cfg, regalloc2, depsByName);
-  assert(regalloc2Dep !== null, "regalloc2 resolveDep returned null — should never be skipped");
-  depsByName.set(regalloc2.name, regalloc2Dep);
   const rust = emitRust(n, cfg, {
     codegenOrderOnly: codegen.rustInputs,
     rustSources: sources.rust,
-    vendorStamps: [...lolhtmlDep.outputs, ...rustArgon2Dep.outputs, ...regalloc2Dep.outputs],
+    vendorStamps: [...lolhtmlDep.outputs, ...rustArgon2Dep.outputs, ...emitCargoSubmodules(n, cfg)],
     shimValidations: emitShimVerify(n, cfg),
   });
 
