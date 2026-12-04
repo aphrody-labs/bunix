@@ -24,6 +24,15 @@ bunix answers each of these: real upstream crates (wasmtime, wgpu, uutils), a te
 - `bun bd` builds `build/debug/bun-debug`; `bun bd test <file>` builds, then runs the test.
 - `cargo clippy -p <crate>` checks one bunix crate without the full build.
 - Release: `bun run build:release`.
+- Shared C/C++ cache: Bun's build compiles through ccache. With `ccache-storage-https` on `PATH` (`github:ccache/ccache-storage-http-go`, installed under that name) and `CCACHE_REMOTE_STORAGE="https://ccache.aphrody.app @bearer-token-file=<file>"`, every machine and CI job shares objects through `packages/bunix-ccache` (R2 bucket `bunix-ccache`, 30-day expiry).
+
+## Cloudflare
+
+Each Worker lives in `packages/bunix-<name>/` with its own `wrangler.jsonc`, and Workers Builds deploys it from this repository: root directory `packages/bunix-<name>`, build command `bun run check`, deploy command `bunx wrangler deploy`, watch path `packages/bunix-<name>/*`, branch `main`. Secrets are Worker secrets (`wrangler secret put`), declared under `secrets.required`.
+
+| Worker         | Domain               | Bindings                                 |
+| -------------- | -------------------- | ---------------------------------------- |
+| `bunix-ccache` | `ccache.aphrody.app` | R2 `bunix-ccache`, secret `CCACHE_TOKEN` |
 
 ## GitHub repository settings
 
