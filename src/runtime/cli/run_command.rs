@@ -3110,7 +3110,10 @@ impl RunCommand {
     /// Runs `path` on Wasmtime and exits if it is a component (WASI 0.2); returns for a core module, which
     /// `src/js/wasi-runner.js` runs on JavaScriptCore.
     fn run_wasm_component_and_exit(ctx: &ContextData, path: &[u8]) {
-        bun_removable_features::removable_definition!(WebAssembly, Self::run_wasm_component_and_exit);
+        bun_removable_features::removable_definition!(
+            WebAssembly,
+            Self::run_wasm_component_and_exit
+        );
         // The 8-byte preamble (magic, version, layer) says whether this is a component; a core module is
         // read once, by the JavaScriptCore runner.
         let mut preamble = [0u8; 8];
