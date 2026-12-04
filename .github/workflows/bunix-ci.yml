@@ -19,6 +19,8 @@ concurrency:
 jobs:
   features:
     name: Each feature applies to oven-sh/bun main (n3)
+    # A claude/* branch is this job's output (a feature replayed on upstream), so replaying it again would apply it twice.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'claude/')
     runs-on: [self-hosted, fireactions-n3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
