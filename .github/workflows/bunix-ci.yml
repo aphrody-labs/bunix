@@ -1,0 +1,59 @@
+name: bunix-ci
+
+# The cluster: n3 (Firecracker microVMs, fireactions-n3) runs what any pull request may run; the PC (20 vCPU, label pc,
+# runner group limited to trusted repositories) builds Bun and runs bunix's tests on trusted events only; Cloudflare
+# holds the build caches (R2) and runs the Workers. Bun's own workflows (format, lint, rust-lints) still run beside it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  features:
+    name: Each feature applies to oven-sh/bun main (n3)
+    runs-on: [self-hosted, fireactions-n3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - run: |
+          git config user.name "bunix-ci"
+          git config user.email "bunix-ci@users.noreply.github.com"
+          bun scripts/bunix/upstream-branch.ts --all
+
+  workers:
+    name: Workers in packages/bunix-* (n3, deployed from main)
+    runs-on: [self-hosted, fireactions-n3]
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      DEPLOY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - run: |
+          for worker in packages/bunix-*/; do
+            (cd "$worker" && bun install --frozen-lockfile && bun run check && if [ "$DEPLOY" = true ]; then bun run deploy; fi)
+          done
+
+  test:
+    name: Build Bun and run bunix's tests (PC)
+    # The PC never runs code from a fork.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, pc]
+    env:
+      CCACHE_REMOTE_STORAGE: "https://ccache.aphrody.app @bearer-token-env=BUNIX_CCACHE_TOKEN"
+      BUNIX_CCACHE_TOKEN: ${{ secrets.BUNIX_CCACHE_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bun install --frozen-lockfile
+      - run: bun bd test test/js/bun/wasm/wasi.test.js
