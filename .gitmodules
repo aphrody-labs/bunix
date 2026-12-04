@@ -1,0 +1,35 @@
+[submodule "vendor/nsh"]
+	shallow = true
+	path = vendor/nsh
+	url = https://github.com/aphrody-labs/nsh
+	branch = bunix
+[submodule "vendor/wasmtime"]
+	shallow = true
+	path = vendor/wasmtime
+	url = https://github.com/aphrody-labs/wasmtime
+	branch = bunix
+[submodule "vendor/wgpu"]
+	shallow = true
+	path = vendor/wgpu
+	url = https://github.com/aphrody-labs/wgpu
+	branch = bunix
+[submodule "vendor/kitesurf"]
+	shallow = true
+	path = vendor/kitesurf
+	url = https://github.com/aphrody-labs/kitesurf
+	branch = bunix
+[submodule "vendor/gpui-pre-windows"]
+	shallow = true
+	path = vendor/gpui-pre-windows
+	url = https://github.com/aphrody-labs/gpui-pre-windows
+	branch = bunix
+[submodule "vendor/rustyfiles"]
+	shallow = true
+	path = vendor/rustyfiles
+	url = https://github.com/aphrody-labs/rustyfiles
+	branch = bunix
+[submodule "vendor/awesome-alternatives-in-rust"]
+	shallow = true
+	path = vendor/awesome-alternatives-in-rust
+	url = https://github.com/aphrody-labs/awesome-alternatives-in-rust
+	branch = bunix
