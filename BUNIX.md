@@ -31,11 +31,11 @@ bunix answers each of these: real upstream crates (wasmtime, wgpu, uutils), a te
 
 bunix runs on three places, and nothing else:
 
-| Where             | Runs                                                                                              | How                                                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| n3                | What any pull request may run: `bunix-ci.yml` `features` and `workers`, `bunix-upstream-sync.yml` | the org's Firecracker runners (`fireactions-n3`); every job starts in a fresh microVM                                                      |
-| this PC           | Bun builds and bunix's tests, on pushes and same-repository pull requests only                    | org runner `pc` in runner group `trusted`, set up by `just runner-pc` in aphrody-labs/yoyo                                                 |
-| Cloudflare        | Build caches and Workers                                                                          | R2 bucket `aphrody-sccache` (sccache under `rust/`, ccache under `ccache/`, 30-day expiry); Workers deployed by `bunix-ci.yml` from `main` |
+| Where      | Runs                                                                                              | How                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| n3         | What any pull request may run: `bunix-ci.yml` `features` and `workers`, `bunix-upstream-sync.yml` | the org's Firecracker runners (`fireactions-n3`); every job starts in a fresh microVM                                                      |
+| this PC    | Bun builds and bunix's tests, on pushes and same-repository pull requests only                    | org runner `pc` in runner group `trusted`, set up by `just runner-pc` in aphrody-labs/yoyo                                                 |
+| Cloudflare | Build caches and Workers                                                                          | R2 bucket `aphrody-sccache` (sccache under `rust/`, ccache under `ccache/`, 30-day expiry); Workers deployed by `bunix-ci.yml` from `main` |
 
 Each Worker lives in `packages/bunix-<name>/` with its own `wrangler.jsonc`, `bun run check` (generated types, `tsc`) and `bun run deploy`. Secrets are Worker secrets, declared under `secrets.required`.
 

@@ -38,3 +38,8 @@
 	url = https://github.com/aphrody-labs/regalloc2
 	branch = bunix
 	shallow = true
+[submodule "vendor/craft-libs"]
+	path = vendor/craft-libs
+	url = https://github.com/aphrody-labs/craft-libs
+	branch = bunix
+	shallow = true
