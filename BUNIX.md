@@ -24,3 +24,14 @@ bunix answers each of these: real upstream crates (wasmtime, wgpu, uutils), a te
 - `bun bd` builds `build/debug/bun-debug`; `bun bd test <file>` builds, then runs the test.
 - `cargo clippy -p <crate>` checks one bunix crate without the full build.
 - Release: `bun run build:release`.
+
+## GitHub repository settings
+
+Upstream workflows that only make sense on oven-sh/bun and have no `github.repository` guard are disabled in the repository settings, so the files stay identical to upstream:
+
+```sh
+for w in stale.yaml close-stale-robobun-prs.yml auto-assign-types.yml auto-label-claude-prs.yml \
+  cancel-buildkite-on-pr-close.yml vscode-release.yml; do gh workflow disable "$w" -R aphrody-labs/bunix; done
+```
+
+Re-run it when an upstream merge adds such a workflow.
