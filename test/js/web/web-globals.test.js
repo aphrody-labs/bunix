@@ -449,6 +449,8 @@ test("navigator", () => {
   const userAgent = `Bun/${version}`;
   expect(navigator.hardwareConcurrency > 0).toBe(true);
   expect(navigator.userAgent).toBe(userAgent);
+  expect(navigator.gpu).toBeObject();
+  expect(navigator.gpu).toBe(navigator.gpu);
   if (isMacOS) {
     expect(navigator.platform).toBe("MacIntel");
   } else if (isWindows) {

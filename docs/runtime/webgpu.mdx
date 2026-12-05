@@ -1,0 +1,79 @@
+---
+title: WebGPU
+description: Compute shaders on the GPU with navigator.gpu, on wgpu
+---
+
+`navigator.gpu` is WebGPU, backed by [wgpu](https://wgpu.rs) (wgpu-core). The compute part is implemented: request an adapter and a device, create buffers, WGSL shader modules, compute pipelines and bind groups, encode and submit compute passes, and read results back with `mapAsync`.
+
+```ts
+const adapter = await navigator.gpu.requestAdapter();
+const device = await adapter.requestDevice();
+
+const n = 64;
+const a = new Float32Array(n).map((_, i) => i);
+const b = new Float32Array(n).map((_, i) => i * 2);
+const size = n * 4;
+const storage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC;
+const bufferA = device.createBuffer({ size, usage: storage });
+const bufferB = device.createBuffer({ size, usage: storage });
+const out = device.createBuffer({ size, usage: storage });
+const readback = device.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+device.queue.writeBuffer(bufferA, 0, a);
+device.queue.writeBuffer(bufferB, 0, b);
+
+const module = device.createShaderModule({
+  code: `
+    @group(0) @binding(0) var<storage, read> a: array<f32>;
+    @group(0) @binding(1) var<storage, read> b: array<f32>;
+    @group(0) @binding(2) var<storage, read_write> out: array<f32>;
+    @compute @workgroup_size(64)
+    fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+      out[id.x] = a[id.x] + b[id.x];
+    }`,
+});
+const pipeline = device.createComputePipeline({ layout: "auto", compute: { module, entryPoint: "main" } });
+const bindGroup = device.createBindGroup({
+  layout: pipeline.getBindGroupLayout(0),
+  entries: [
+    { binding: 0, resource: { buffer: bufferA } },
+    { binding: 1, resource: { buffer: bufferB } },
+    { binding: 2, resource: { buffer: out } },
+  ],
+});
+
+const encoder = device.createCommandEncoder();
+const pass = encoder.beginComputePass();
+pass.setPipeline(pipeline);
+pass.setBindGroup(0, bindGroup);
+pass.dispatchWorkgroups(1);
+pass.end();
+encoder.copyBufferToBuffer(out, 0, readback, 0, size);
+device.queue.submit([encoder.finish()]);
+
+await readback.mapAsync(GPUMapMode.READ);
+const sums = new Float32Array(readback.getMappedRange().slice(0));
+readback.unmap();
+```
+
+## Errors
+
+Validation errors (a WGSL syntax error, an invalid descriptor) are captured by the innermost matching error scope, and `popErrorScope()` resolves with a `GPUValidationError`, or `null` when none happened:
+
+```ts
+device.pushErrorScope("validation");
+device.createShaderModule({ code: "@compute @workgroup_size(1) fn main( { }" });
+const error = await device.popErrorScope(); // GPUValidationError
+```
+
+An error that no scope takes is printed to stderr.
+
+`getMappedRange()` returns an `ArrayBuffer` over the mapped memory. `unmap()` and `destroy()` detach it, so copy the bytes out before unmapping.
+
+## Not implemented yet
+
+- Rendering: canvas and presentation (`getPreferredCanvasFormat`), render pipelines, textures, samplers, render passes.
+- `GPUAdapter.features` and `GPUDevice.features`/`limits`, `GPUDevice.label` and the other `label` attributes.
+- `GPUDevice.lost` and `uncapturederror` events. Uncaptured errors go to stderr instead.
+- `requiredFeatures` and `requiredLimits` in `requestDevice`, `constants` and `timestampWrites` in pipelines and passes, `dataOffset` and `size` in `writeBuffer`, and `pipelineLayout` (only the `"auto"` layout exists).
+- `new GPUValidationError(message)` (throws `Illegal constructor`), and WebIDL-style error messages.
+- `GPUBufferUsage` and `GPUMapMode` are constructor objects with constants, not plain namespace objects.

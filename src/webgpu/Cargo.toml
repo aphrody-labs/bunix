@@ -1,0 +1,25 @@
+[package]
+name = "bun_webgpu"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+path = "lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+bun_threading.workspace = true
+wgpu-core.workspace = true
+wgpu-types.workspace = true
+
+# The backends that wgpu-core's platform crates build; each one loads its driver at runtime (dlopen).
+[target.'cfg(any(windows, target_os = "linux", target_os = "android", target_os = "freebsd"))'.dependencies]
+wgpu-core = { workspace = true, features = ["vulkan"] }
+
+[target.'cfg(windows)'.dependencies]
+wgpu-core = { workspace = true, features = ["dx12"] }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+wgpu-core = { workspace = true, features = ["metal"] }

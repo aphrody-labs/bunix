@@ -36,6 +36,24 @@
   BuildError                      Bun::Bindgen::Generated::ResolveMessage::getBuildMessageConstructor PropertyCallback
   BuildMessage                    Bun::Bindgen::Generated::ResolveMessage::getBuildMessageConstructor PropertyCallback
   Crypto                          Bun::Bindgen::Generated::Crypto::getCryptoConstructor PropertyCallback
+  GPU                             Bun::Bindgen::Generated::WebGPU::getGPUConstructor PropertyCallback
+  GPUAdapter                      Bun::Bindgen::Generated::WebGPU::getGPUAdapterConstructor PropertyCallback
+  GPUBindGroup                    Bun::Bindgen::Generated::WebGPU::getGPUBindGroupConstructor PropertyCallback
+  GPUBindGroupLayout              Bun::Bindgen::Generated::WebGPU::getGPUBindGroupLayoutConstructor PropertyCallback
+  GPUBuffer                       Bun::Bindgen::Generated::WebGPU::getGPUBufferConstructor PropertyCallback
+  GPUBufferUsage                  Bun::Bindgen::Generated::WebGPU::getGPUBufferUsageConstructor PropertyCallback
+  GPUCommandBuffer                Bun::Bindgen::Generated::WebGPU::getGPUCommandBufferConstructor PropertyCallback
+  GPUCommandEncoder               Bun::Bindgen::Generated::WebGPU::getGPUCommandEncoderConstructor PropertyCallback
+  GPUComputePassEncoder           Bun::Bindgen::Generated::WebGPU::getGPUComputePassEncoderConstructor PropertyCallback
+  GPUComputePipeline              Bun::Bindgen::Generated::WebGPU::getGPUComputePipelineConstructor PropertyCallback
+  GPUDevice                       Bun::Bindgen::Generated::WebGPU::getGPUDeviceConstructor PropertyCallback
+  GPUError                        Bun::Bindgen::Generated::WebGPU::getGPUErrorConstructor PropertyCallback
+  GPUInternalError                Bun::Bindgen::Generated::WebGPU::getGPUInternalErrorConstructor PropertyCallback
+  GPUMapMode                      Bun::Bindgen::Generated::WebGPU::getGPUMapModeConstructor PropertyCallback
+  GPUOutOfMemoryError             Bun::Bindgen::Generated::WebGPU::getGPUOutOfMemoryErrorConstructor PropertyCallback
+  GPUQueue                        Bun::Bindgen::Generated::WebGPU::getGPUQueueConstructor PropertyCallback
+  GPUShaderModule                 Bun::Bindgen::Generated::WebGPU::getGPUShaderModuleConstructor PropertyCallback
+  GPUValidationError              Bun::Bindgen::Generated::WebGPU::getGPUValidationErrorConstructor PropertyCallback
   HTMLRewriter                    Bun::Bindgen::Generated::HtmlRewriter::getHTMLRewriterConstructor PropertyCallback
   Request                         Bun::Bindgen::Generated::Response::getRequestConstructor PropertyCallback
   ResolveError                    Bun::Bindgen::Generated::ResolveMessage::getResolveMessageConstructor PropertyCallback

@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import type { Config } from "./config.ts";
 import type { Ninja } from "./ninja.ts";
 
-const cargoSubmodules = ["vendor/regalloc2", "vendor/wasmtime"];
+const cargoSubmodules = ["vendor/regalloc2", "vendor/wasmtime", "vendor/wgpu"];
 
 /** Returns each submodule's `Cargo.toml`, which the Rust plan waits for. */
 export function emitCargoSubmodules(n: Ninja, cfg: Config): string[] {
