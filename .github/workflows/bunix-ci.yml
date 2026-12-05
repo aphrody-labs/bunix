@@ -50,7 +50,8 @@ jobs:
         with:
           node-version: latest
       - run: |
-          for worker in packages/bunix-*/; do
+          for wrangler in packages/bunix-*/wrangler.jsonc; do
+            worker="$(dirname "$wrangler")"
             (cd "$worker" && bun install --frozen-lockfile && bun run check && if [ "$DEPLOY" = true ]; then bun run deploy; fi)
           done
 

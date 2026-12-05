@@ -19,6 +19,21 @@ The patches in `ay/third_party/bun/patches` (2026-11) were written against Bun b
 
 bunix answers each of these: real upstream crates (wasmtime, wgpu, uutils), a test per feature that runs the built binary, and commits on a branch that merges upstream instead of patch files.
 
+## Submodules (`vendor/`)
+
+Every upstream fork bunix builds on lives as a shallow git submodule under `vendor/` on branch `bunix`:
+
+| Submodule | Upstream fork | Role |
+| --- | --- | --- |
+| `vendor/wasmtime` | `aphrody-labs/wasmtime` | WASI 0.2 component runtime (`src/wasi_host`) |
+| `vendor/regalloc2` | `aphrody-labs/regalloc2` | Cranelift register allocator for Wasmtime |
+| `vendor/wgpu` | `aphrody-labs/wgpu` | WebGPU (`wgpu-core`, `wgpu-types`) for `src/webgpu` |
+| `vendor/kitesurf` | `aphrody-labs/kitesurf` | Browser/web-view stack owned by bunix |
+| `vendor/nsh` | `aphrody-labs/nsh` | Shell + `host-js` host integration |
+| `vendor/craft-libs` | `aphrody-labs/craft-libs` | File sniffing, ZIP, PNG crates (`packages/bunix-craft`) |
+| `vendor/gpui-pre-windows` | `aphrody-labs/gpui-pre-windows` | GPUI fork reference (headless GPUI FFI in `packages/bunix-gpui`) |
+| `vendor/rustyfiles` | `aphrody-labs/rustyfiles` | Rust file tooling |
+
 ## Build and test
 
 - `bun bd` builds `build/debug/bun-debug`; `bun bd test <file>` builds, then runs the test.
@@ -37,7 +52,7 @@ bunix runs on three places, and nothing else. They are one pool with one excepti
 | this PC    | pooled jobs, and Bun builds with bunix's tests (runner `pc`), on pushes and same-repository pull requests only                   | two org runners in runner group `trusted`, set up by `just runner-pc` and `just runner-pc "bunix yoyo" pool` in aphrody-labs/yoyo: one job each, so a build does not hold the pooled jobs back |
 | Cloudflare | Build caches, shared by every runner, and Workers                                                                                | R2 bucket `aphrody-sccache` (sccache under `rust/`, ccache under `ccache/`, 30-day expiry); Workers deployed by `bunix-ci.yml` from `main`                                                     |
 
-Each Worker lives in `packages/bunix-<name>/` with its own `wrangler.jsonc`, `bun run check` (generated types, `tsc`) and `bun run deploy`. Secrets are Worker secrets, declared under `secrets.required`.
+Each Worker lives in `packages/bunix-<name>/` with a `wrangler.jsonc`, `bun run check` (generated types, `tsc`) and `bun run deploy`. Non-Worker `packages/bunix-*` directories (such as `packages/bunix-craft` and `packages/bunix-gpui`) are standalone Rust `bun:ffi` packages without `wrangler.jsonc`. Secrets are Worker secrets, declared under `secrets.required`.
 
 | Worker         | Domain               | Bindings                                                |
 | -------------- | -------------------- | ------------------------------------------------------- |

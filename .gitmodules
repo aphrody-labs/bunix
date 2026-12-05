@@ -28,11 +28,6 @@
 	path = vendor/rustyfiles
 	url = https://github.com/aphrody-labs/rustyfiles
 	branch = bunix
-[submodule "vendor/awesome-alternatives-in-rust"]
-	shallow = true
-	path = vendor/awesome-alternatives-in-rust
-	url = https://github.com/aphrody-labs/awesome-alternatives-in-rust
-	branch = bunix
 [submodule "vendor/regalloc2"]
 	path = vendor/regalloc2
 	url = https://github.com/aphrody-labs/regalloc2
