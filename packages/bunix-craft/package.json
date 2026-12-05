@@ -1,0 +1,12 @@
+{
+  "name": "bunix-craft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "bun:ffi binding over craft-libs (sniff, zip, png)",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "cargo build --release",
+    "test": "bun test"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "bunix-gpui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GPUI Fast windows and frames for Bun, over a Rust C ABI (bun:ffi).",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "cargo build --release",
+    "test": "bun test"
+  },
+  "license": "MIT"
+}

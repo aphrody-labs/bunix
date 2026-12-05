@@ -1,0 +1,20 @@
+[package]
+name = "bunix-gpui"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "GPUI (gpui-fast) rendering and input behind a C ABI for bun:ffi."
+
+[lib]
+name = "bunix_gpui"
+crate-type = ["cdylib"]
+
+# Own workspace: the Bun repository's Cargo workspace does not include this crate.
+[workspace]
+
+[dependencies]
+# Same pins and features as vendor/nsh/crates/gpui, the other GPUI Fast consumer in bunix.
+gpui = { package = "gpui-fast", version = "=0.1.19", default-features = false, features = ["font-kit", "wayland", "x11"] }
+gpui_platform = { package = "gpui-fast-platform", version = "=0.1.19", default-features = false, features = ["font-kit", "wayland", "x11", "test-support"] }
+gpui_wgpu = { package = "gpui-fast-wgpu", version = "=0.1.19" }

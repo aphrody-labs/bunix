@@ -1,0 +1,26 @@
+[package]
+name = "bunix-craft"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+description = "C ABI over craft-libs (sniff, zip, png) for bun:ffi"
+publish = false
+
+[lib]
+name = "bunix_craft"
+crate-type = ["cdylib"]
+
+[dependencies]
+craft-sniff = { path = "../../vendor/craft-libs/crates/sniff" }
+craft-zip = { path = "../../vendor/craft-libs/crates/zip" }
+craft-png = { path = "../../vendor/craft-libs/crates/png" }
+serde_json = "1"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+# Own workspace: the bunix root workspace excludes vendor/ and must not see this crate.
+[workspace]
